@@ -1,0 +1,802 @@
+import os
+import sys
+
+import torch
+import torch.nn as nn
+from torch.utils.data import DataLoader
+from sklearn.metrics import confusion_matrix
+
+
+# ============================================================
+# PATH
+# ============================================================
+
+sys.path.append(
+    os.path.dirname(os.path.abspath(__file__))
+)
+
+from dataset import ASVspoofDataset
+from model import AntiSpoofingModel
+
+
+# ============================================================
+# CONFIGURATION
+# ============================================================
+
+PROJECT_ROOT = r"C:\TugasAkhir"
+
+TRAIN_CSV = os.path.join(
+    PROJECT_ROOT,
+    "dataset",
+    "train_balanced.csv"
+)
+
+DEV_CSV = os.path.join(
+    PROJECT_ROOT,
+    "dataset",
+    "dev.csv"
+)
+
+CHECKPOINT_DIR = os.path.join(
+    PROJECT_ROOT,
+    "checkpoints"
+)
+
+CHECKPOINT_PATH = os.path.join(
+    CHECKPOINT_DIR,
+    "best_last_24_balanced.pt"
+)
+
+
+# ============================================================
+# EXPERIMENT E1
+# ============================================================
+
+AGGREGATION = "last"
+NUM_LAYERS = 24
+
+
+# ============================================================
+# TRAINING CONFIG
+# ============================================================
+
+NUM_EPOCHS = 5
+BATCH_SIZE = 8
+LEARNING_RATE = 1e-4
+
+DEVICE = torch.device("cpu")
+
+
+# ============================================================
+# PREPARE CHECKPOINT DIRECTORY
+# ============================================================
+
+os.makedirs(
+    CHECKPOINT_DIR,
+    exist_ok=True
+)
+
+
+# ============================================================
+# HEADER
+# ============================================================
+
+print("=" * 70)
+print("TRAINING ASVSPOOF 2019 LA - E1 BALANCED")
+print("=" * 70)
+
+print("\nConfiguration:")
+print("Train CSV   :", TRAIN_CSV)
+print("Dev CSV     :", DEV_CSV)
+print("Aggregation :", AGGREGATION)
+print("Num layers  :", NUM_LAYERS)
+print("Epochs      :", NUM_EPOCHS)
+print("Batch size  :", BATCH_SIZE)
+print("Learning rate:", LEARNING_RATE)
+print("Device      :", DEVICE)
+print("RawBoost    : Train ON / Dev OFF")
+print("Class weight: OFF")
+
+
+# ============================================================
+# CHECK TRAIN CSV
+# ============================================================
+
+if not os.path.exists(TRAIN_CSV):
+    raise FileNotFoundError(
+        f"Train CSV tidak ditemukan:\n{TRAIN_CSV}"
+    )
+
+if not os.path.exists(DEV_CSV):
+    raise FileNotFoundError(
+        f"Dev CSV tidak ditemukan:\n{DEV_CSV}"
+    )
+
+
+# ============================================================
+# LOAD TRAINING DATASET
+# ============================================================
+
+print("\n" + "=" * 70)
+print("LOADING TRAINING DATASET")
+print("=" * 70)
+
+train_dataset = ASVspoofDataset(
+    TRAIN_CSV,
+    use_rawboost=True
+)
+
+print(
+    f"Train samples: {len(train_dataset)}"
+)
+
+
+# ============================================================
+# CHECK TRAIN DISTRIBUTION
+# ============================================================
+
+train_labels_text = (
+    train_dataset.data["label"]
+    .astype(str)
+    .str.lower()
+)
+
+train_bonafide = (
+    train_labels_text == "bonafide"
+).sum()
+
+train_spoof = (
+    train_labels_text == "spoof"
+).sum()
+
+print("\nTrain class distribution:")
+print(
+    f"Bonafide : {train_bonafide}"
+)
+print(
+    f"Spoof    : {train_spoof}"
+)
+
+if train_bonafide != 500 or train_spoof != 500:
+    raise ValueError(
+        "\nTRAIN DATASET TIDAK BALANCED!\n"
+        f"Bonafide = {train_bonafide}\n"
+        f"Spoof    = {train_spoof}\n"
+        "Expected = 500 bonafide + 500 spoof."
+    )
+
+print(
+    "\n[OK] Train dataset balanced: 500 bonafide + 500 spoof"
+)
+
+
+# ============================================================
+# LOAD DEVELOPMENT DATASET
+# ============================================================
+
+print("\n" + "=" * 70)
+print("LOADING DEVELOPMENT DATASET")
+print("=" * 70)
+
+dev_dataset = ASVspoofDataset(
+    DEV_CSV,
+    use_rawboost=False
+)
+
+print(
+    f"Dev samples: {len(dev_dataset)}"
+)
+
+
+# ============================================================
+# CHECK DEV DISTRIBUTION
+# ============================================================
+
+dev_labels_text = (
+    dev_dataset.data["label"]
+    .astype(str)
+    .str.lower()
+)
+
+dev_bonafide = (
+    dev_labels_text == "bonafide"
+).sum()
+
+dev_spoof = (
+    dev_labels_text == "spoof"
+).sum()
+
+print("\nDev class distribution:")
+print(
+    f"Bonafide : {dev_bonafide}"
+)
+print(
+    f"Spoof    : {dev_spoof}"
+)
+
+print(
+    "\n[INFO] Dev distribution is intentionally NOT balanced."
+)
+
+
+# ============================================================
+# DATA LOADERS
+# ============================================================
+
+print("\n" + "=" * 70)
+print("CREATING DATA LOADERS")
+print("=" * 70)
+
+train_loader = DataLoader(
+    train_dataset,
+    batch_size=BATCH_SIZE,
+    shuffle=True
+)
+
+dev_loader = DataLoader(
+    dev_dataset,
+    batch_size=BATCH_SIZE,
+    shuffle=False
+)
+
+print(
+    f"Train batches: {len(train_loader)}"
+)
+
+print(
+    f"Dev batches  : {len(dev_loader)}"
+)
+
+
+# ============================================================
+# CREATE MODEL
+# ============================================================
+
+print("\n" + "=" * 70)
+print("CREATING MODEL")
+print("=" * 70)
+
+model = AntiSpoofingModel(
+    aggregation=AGGREGATION,
+    num_layers=NUM_LAYERS
+)
+
+model.to(DEVICE)
+
+
+# ============================================================
+# MODEL INFORMATION
+# ============================================================
+
+print("\nModel configuration:")
+print(
+    "Aggregation :",
+    AGGREGATION
+)
+
+print(
+    "Num layers  :",
+    NUM_LAYERS
+)
+
+print(
+    "Device      :",
+    DEVICE
+)
+
+
+# ============================================================
+# CHECK XLS-R FREEZE
+# ============================================================
+
+print("\n" + "=" * 70)
+print("CHECKING XLS-R FREEZE")
+print("=" * 70)
+
+xlsr_trainable_params = sum(
+    p.numel()
+    for p in model.xlsr.model.parameters()
+    if p.requires_grad
+)
+
+xlsr_total_params = sum(
+    p.numel()
+    for p in model.xlsr.model.parameters()
+)
+
+lcnn_trainable_params = sum(
+    p.numel()
+    for p in model.lcnn.parameters()
+    if p.requires_grad
+)
+
+print(
+    f"XLS-R total parameters     : {xlsr_total_params:,}"
+)
+
+print(
+    f"XLS-R trainable parameters : {xlsr_trainable_params:,}"
+)
+
+print(
+    f"LCNN trainable parameters  : {lcnn_trainable_params:,}"
+)
+
+if xlsr_trainable_params != 0:
+    raise RuntimeError(
+        "\nERROR: XLS-R masih memiliki parameter trainable!"
+    )
+
+if lcnn_trainable_params == 0:
+    raise RuntimeError(
+        "\nERROR: LCNN tidak memiliki parameter trainable!"
+    )
+
+print(
+    "\n[OK] XLS-R benar-benar frozen."
+)
+
+print(
+    "[OK] LCNN memiliki parameter trainable."
+)
+
+
+# ============================================================
+# LOSS FUNCTION
+# ============================================================
+
+print("\n" + "=" * 70)
+print("LOSS FUNCTION")
+print("=" * 70)
+
+# Dataset train sudah balanced 500 bonafide + 500 spoof.
+# Oleh karena itu TIDAK menggunakan class weighting.
+
+criterion = nn.CrossEntropyLoss()
+
+print(
+    "CrossEntropyLoss()"
+)
+
+print(
+    "Class weighting: DISABLED"
+)
+
+
+# ============================================================
+# OPTIMIZER
+# ============================================================
+
+print("\n" + "=" * 70)
+print("OPTIMIZER")
+print("=" * 70)
+
+optimizer = torch.optim.Adam(
+    model.lcnn.parameters(),
+    lr=LEARNING_RATE
+)
+
+print(
+    "Optimizer     : Adam"
+)
+
+print(
+    "Learning rate :",
+    LEARNING_RATE
+)
+
+print(
+    "Optimized part: LCNN only"
+)
+
+
+# ============================================================
+# TRAINING
+# ============================================================
+
+best_dev_loss = float("inf")
+best_epoch = 0
+
+print("\n" + "=" * 70)
+print("START TRAINING")
+print("=" * 70)
+
+
+for epoch in range(
+    1,
+    NUM_EPOCHS + 1
+):
+
+    # ========================================================
+    # TRAIN MODE
+    # ========================================================
+
+    model.train()
+
+    # XLS-R frozen and must stay in evaluation mode.
+    model.xlsr.model.eval()
+
+    train_loss = 0.0
+    train_correct = 0
+    train_total = 0
+
+    train_all_labels = []
+    train_all_predictions = []
+
+    print(
+        f"\nEpoch {epoch}/{NUM_EPOCHS}"
+    )
+
+    print("-" * 70)
+
+    # ========================================================
+    # TRAIN LOOP
+    # ========================================================
+
+    for batch_idx, batch in enumerate(
+        train_loader
+    ):
+
+        waveform, labels, file_ids, label_texts = batch
+
+        waveform = waveform.to(DEVICE)
+        labels = labels.to(DEVICE)
+
+        # ----------------------------------------------------
+        # CLEAR GRADIENT
+        # ----------------------------------------------------
+
+        optimizer.zero_grad()
+
+        # ----------------------------------------------------
+        # FORWARD
+        # ----------------------------------------------------
+
+        logits = model(
+            waveform
+        )
+
+        # ----------------------------------------------------
+        # LOSS
+        # ----------------------------------------------------
+
+        loss = criterion(
+            logits,
+            labels
+        )
+
+        # ----------------------------------------------------
+        # BACKPROPAGATION
+        # ----------------------------------------------------
+
+        loss.backward()
+
+        # ----------------------------------------------------
+        # UPDATE LCNN
+        # ----------------------------------------------------
+
+        optimizer.step()
+
+        # ----------------------------------------------------
+        # STATISTICS
+        # ----------------------------------------------------
+
+        train_loss += loss.item()
+
+        predictions = torch.argmax(
+            logits,
+            dim=1
+        )
+
+        train_correct += (
+            predictions == labels
+        ).sum().item()
+
+        train_total += labels.size(0)
+
+        train_all_labels.extend(
+            labels.cpu()
+            .numpy()
+            .tolist()
+        )
+
+        train_all_predictions.extend(
+            predictions.cpu()
+            .numpy()
+            .tolist()
+        )
+
+        # ----------------------------------------------------
+        # PROGRESS
+        # ----------------------------------------------------
+
+        if (batch_idx + 1) % 25 == 0:
+
+            current_loss = (
+                train_loss /
+                (batch_idx + 1)
+            )
+
+            current_acc = (
+                train_correct /
+                train_total
+            )
+
+            print(
+                f"Batch {batch_idx + 1:4d}/"
+                f"{len(train_loader)} "
+                f"| Loss: {current_loss:.4f} "
+                f"| Acc: {current_acc:.4f}"
+            )
+
+    # ========================================================
+    # TRAIN RESULT
+    # ========================================================
+
+    avg_train_loss = (
+        train_loss /
+        len(train_loader)
+    )
+
+    train_accuracy = (
+        train_correct /
+        train_total
+    )
+
+    train_cm = confusion_matrix(
+        train_all_labels,
+        train_all_predictions,
+        labels=[0, 1]
+    )
+
+    # ========================================================
+    # VALIDATION
+    # ========================================================
+
+    model.eval()
+
+    dev_loss = 0.0
+    dev_correct = 0
+    dev_total = 0
+
+    dev_all_labels = []
+    dev_all_predictions = []
+
+    with torch.no_grad():
+
+        for batch in dev_loader:
+
+            waveform, labels, file_ids, label_texts = batch
+
+            waveform = waveform.to(DEVICE)
+            labels = labels.to(DEVICE)
+
+            # ------------------------------------------------
+            # FORWARD
+            # ------------------------------------------------
+
+            logits = model(
+                waveform
+            )
+
+            # ------------------------------------------------
+            # LOSS
+            # ------------------------------------------------
+
+            loss = criterion(
+                logits,
+                labels
+            )
+
+            dev_loss += loss.item()
+
+            # ------------------------------------------------
+            # PREDICTION
+            # ------------------------------------------------
+
+            predictions = torch.argmax(
+                logits,
+                dim=1
+            )
+
+            dev_correct += (
+                predictions == labels
+            ).sum().item()
+
+            dev_total += labels.size(0)
+
+            dev_all_labels.extend(
+                labels.cpu()
+                .numpy()
+                .tolist()
+            )
+
+            dev_all_predictions.extend(
+                predictions.cpu()
+                .numpy()
+                .tolist()
+            )
+
+    # ========================================================
+    # DEV RESULT
+    # ========================================================
+
+    avg_dev_loss = (
+        dev_loss /
+        len(dev_loader)
+    )
+
+    dev_accuracy = (
+        dev_correct /
+        dev_total
+    )
+
+    dev_cm = confusion_matrix(
+        dev_all_labels,
+        dev_all_predictions,
+        labels=[0, 1]
+    )
+
+    # ========================================================
+    # PRINT RESULTS
+    # ========================================================
+
+    print("\nEpoch result:")
+
+    print(
+        f"Train Loss : {avg_train_loss:.4f}"
+    )
+
+    print(
+        f"Train Acc  : {train_accuracy:.4f}"
+    )
+
+    print(
+        f"Dev Loss   : {avg_dev_loss:.4f}"
+    )
+
+    print(
+        f"Dev Acc    : {dev_accuracy:.4f}"
+    )
+
+    # ========================================================
+    # CONFUSION MATRIX
+    # ========================================================
+
+    print("\nConfusion Matrix - TRAIN:")
+
+    print(
+        train_cm
+    )
+
+    print("\nConfusion Matrix - DEV:")
+
+    print(
+        dev_cm
+    )
+
+    print("\nFormat:")
+
+    print(
+        "[[TN, FP],"
+    )
+
+    print(
+        " [FN, TP]]"
+    )
+
+    # ========================================================
+    # CHECKPOINT
+    # ========================================================
+
+    if avg_dev_loss < best_dev_loss:
+
+        best_dev_loss = avg_dev_loss
+        best_epoch = epoch
+
+        torch.save(
+            {
+                "model_state_dict":
+                    model.state_dict(),
+
+                "optimizer_state_dict":
+                    optimizer.state_dict(),
+
+                "epoch":
+                    epoch,
+
+                "dev_loss":
+                    avg_dev_loss,
+
+                "dev_accuracy":
+                    dev_accuracy,
+
+                "aggregation":
+                    AGGREGATION,
+
+                "num_layers":
+                    NUM_LAYERS,
+
+                "batch_size":
+                    BATCH_SIZE,
+
+                "learning_rate":
+                    LEARNING_RATE,
+
+                "class_weighted":
+                    False,
+
+                "train_dataset":
+                    "train_balanced.csv",
+
+                "train_bonafide":
+                    int(train_bonafide),
+
+                "train_spoof":
+                    int(train_spoof)
+            },
+            CHECKPOINT_PATH
+        )
+
+        print(
+            "\n*** BEST CHECKPOINT SAVED ***"
+        )
+
+        print(
+            CHECKPOINT_PATH
+        )
+
+        print(
+            f"Best Dev Loss: {best_dev_loss:.6f}"
+        )
+
+
+# ============================================================
+# FINISHED
+# ============================================================
+
+print("\n" + "=" * 70)
+print("TRAINING SELESAI")
+print("=" * 70)
+
+print(
+    f"\nBest Epoch   : {best_epoch}"
+)
+
+print(
+    f"Best Dev Loss: {best_dev_loss:.6f}"
+)
+
+print(
+    f"Checkpoint   : {CHECKPOINT_PATH}"
+)
+
+print("\nTraining configuration:")
+print(
+    "- Train       : 500 bonafide + 500 spoof"
+)
+print(
+    "- RawBoost    : ON"
+)
+print(
+    "- Dev         : RawBoost OFF"
+)
+print(
+    "- Aggregation : Last Layer"
+)
+print(
+    "- XLS-R       : Frozen"
+)
+print(
+    "- LCNN        : Trainable"
+)
+print(
+    "- Batch size  : 8"
+)
+print(
+    "- Loss        : CrossEntropyLoss"
+)
+print(
+    "- Class weight: OFF"
+)
+
