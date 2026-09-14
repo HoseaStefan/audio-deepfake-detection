@@ -1,0 +1,65 @@
+======================================================================
+HASIL EVALUASI DEV
+======================================================================
+Accuracy  : 0.995000
+Precision : 1.000000
+Recall    : 0.994426
+F1 Score  : 0.997205
+ROC-AUC   : 0.999946
+EER       : 0.001115
+EER (%)   : 0.11%
+
+Confusion Matrix:
+[[103   0]
+ [  5 892]]
+
+Label:
+0 = bonafide
+1 = spoof
+
+Class Distribution:
+Bonafide : 103
+Spoof    : 897
+
+Spoof Score Distribution:
+Bonafide min    : 0.000000
+Bonafide mean   : 0.002230
+Bonafide median : 0.000047
+Bonafide max    : 0.081288
+Spoof min       : 0.016507
+Spoof mean      : 0.993144
+Spoof median    : 1.000000
+Spoof max       : 1.000000
+
+======================================================================
+HASIL EVALUASI EVAL
+======================================================================
+Accuracy  : 0.980500
+Precision : 1.000000
+Recall    : 0.978261
+F1 Score  : 0.989011
+ROC-AUC   : 0.999767
+EER       : 0.005772
+EER (%)   : 0.58%
+
+Confusion Matrix:
+[[ 206    0]
+ [  39 1755]]
+
+Label:
+0 = bonafide
+1 = spoof
+
+Class Distribution:
+Bonafide : 206
+Spoof    : 1794
+
+Spoof Score Distribution:
+Bonafide min    : 0.000000
+Bonafide mean   : 0.001944
+Bonafide median : 0.000032
+Bonafide max    : 0.153196
+Spoof min       : 0.002545
+Spoof mean      : 0.973533
+Spoof median    : 0.999989
+Spoof max       : 1.000000

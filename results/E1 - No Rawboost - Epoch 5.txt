@@ -1,0 +1,241 @@
+======================================================================
+TRAINING ASVSPOOF 2019 LA - E1 BALANCED NO RAWBOOST
+======================================================================
+
+Configuration:
+Train CSV    : C:\TugasAkhir\dataset\train_balanced.csv
+Dev CSV      : C:\TugasAkhir\dataset\dev.csv
+Aggregation  : last
+Num layers   : 24
+Epochs       : 5
+Batch size   : 8
+Learning rate: 0.0001
+Device       : cpu
+RawBoost     : OFF
+Class weight : OFF
+
+======================================================================
+LOADING TRAINING DATASET
+======================================================================
+Train samples: 1000
+
+Train class distribution:
+Bonafide : 500
+Spoof    : 500
+
+[OK] Train dataset balanced: 500 bonafide + 500 spoof
+
+======================================================================
+LOADING DEVELOPMENT DATASET
+======================================================================
+Dev samples: 1000
+
+Dev class distribution:
+Bonafide : 103
+Spoof    : 897
+
+[INFO] Dev distribution is intentionally NOT balanced.
+
+======================================================================
+CREATING DATA LOADERS
+======================================================================
+Train batches: 125
+Dev batches  : 125
+
+======================================================================
+CREATING MODEL
+======================================================================
+======================================================================
+LOADING XLS-R 300M
+======================================================================
+
+Model : facebook/wav2vec2-xls-r-300m
+Device: cpu
+
+XLS-R berhasil dimuat.
+Parameter frozen: YES
+
+Model configuration:
+Aggregation : last
+Num layers  : 24
+Device      : cpu
+
+======================================================================
+CHECKING XLS-R FREEZE
+======================================================================
+XLS-R total parameters     : 315,438,720
+XLS-R trainable parameters : 0
+LCNN trainable parameters  : 1,509,122
+
+[OK] XLS-R benar-benar frozen.
+[OK] LCNN memiliki parameter trainable.
+
+======================================================================
+LOSS FUNCTION
+======================================================================
+CrossEntropyLoss()
+Class weighting: DISABLED
+
+======================================================================
+OPTIMIZER
+======================================================================
+Optimizer     : Adam
+Learning rate : 0.0001
+Optimized part: LCNN only
+
+======================================================================
+START TRAINING
+======================================================================
+
+Epoch 1/5
+----------------------------------------------------------------------
+Batch   25/125 | Loss: 0.6909 | Acc: 0.5550
+Batch   50/125 | Loss: 0.6881 | Acc: 0.5625
+Batch   75/125 | Loss: 0.6857 | Acc: 0.5617
+Batch  100/125 | Loss: 0.6781 | Acc: 0.5850
+Batch  125/125 | Loss: 0.6711 | Acc: 0.5960
+
+Epoch result:
+Train Loss : 0.6711
+Train Acc  : 0.5960
+Dev Loss   : 0.6111
+Dev Acc    : 0.6570
+
+Confusion Matrix - TRAIN:
+[[284 216]
+ [188 312]]
+
+Confusion Matrix - DEV:
+[[ 49  54]
+ [289 608]]
+
+Format:
+[[TN, FP],
+ [FN, TP]]
+
+*** BEST CHECKPOINT SAVED ***
+C:\TugasAkhir\checkpoints\best_last_24_balanced_no_rawboost.pt
+Best Dev Loss: 0.611064
+
+Epoch 2/5
+----------------------------------------------------------------------
+Batch   25/125 | Loss: 0.6346 | Acc: 0.6650
+Batch   50/125 | Loss: 0.6332 | Acc: 0.6475
+Batch   75/125 | Loss: 0.6119 | Acc: 0.6550
+Batch  100/125 | Loss: 0.6014 | Acc: 0.6713
+Batch  125/125 | Loss: 0.5773 | Acc: 0.6940
+
+Epoch result:
+Train Loss : 0.5773
+Train Acc  : 0.6940
+Dev Loss   : 0.4470
+Dev Acc    : 0.8050
+
+Confusion Matrix - TRAIN:
+[[349 151]
+ [155 345]]
+
+Confusion Matrix - DEV:
+[[ 81  22]
+ [173 724]]
+
+Format:
+[[TN, FP],
+ [FN, TP]]
+
+*** BEST CHECKPOINT SAVED ***
+C:\TugasAkhir\checkpoints\best_last_24_balanced_no_rawboost.pt
+Best Dev Loss: 0.447000
+
+Epoch 3/5
+----------------------------------------------------------------------
+Batch   25/125 | Loss: 0.4128 | Acc: 0.8250
+Batch   50/125 | Loss: 0.3858 | Acc: 0.8450
+Batch   75/125 | Loss: 0.3682 | Acc: 0.8450
+Batch  100/125 | Loss: 0.3316 | Acc: 0.8662
+Batch  125/125 | Loss: 0.3285 | Acc: 0.8660
+
+Epoch result:
+Train Loss : 0.3285
+Train Acc  : 0.8660
+Dev Loss   : 1.0585
+Dev Acc    : 0.4570
+
+Confusion Matrix - TRAIN:
+[[446  54]
+ [ 80 420]]
+
+Confusion Matrix - DEV:
+[[103   0]
+ [543 354]]
+
+Format:
+[[TN, FP],
+ [FN, TP]]
+
+Epoch 4/5
+----------------------------------------------------------------------
+Batch   25/125 | Loss: 0.3386 | Acc: 0.8550
+Batch   50/125 | Loss: 0.3099 | Acc: 0.8725
+Batch   75/125 | Loss: 0.2841 | Acc: 0.8817
+Batch  100/125 | Loss: 0.2667 | Acc: 0.8900
+Batch  125/125 | Loss: 0.2634 | Acc: 0.8970
+
+Epoch result:
+Train Loss : 0.2634
+Train Acc  : 0.8970
+Dev Loss   : 0.2067
+Dev Acc    : 0.8970
+
+Confusion Matrix - TRAIN:
+[[472  28]
+ [ 75 425]]
+
+Confusion Matrix - DEV:
+[[ 91  12]
+ [ 91 806]]
+
+Format:
+[[TN, FP],
+ [FN, TP]]
+
+*** BEST CHECKPOINT SAVED ***
+C:\TugasAkhir\checkpoints\best_last_24_balanced_no_rawboost.pt
+Best Dev Loss: 0.206718
+
+Epoch 5/5
+----------------------------------------------------------------------
+Batch   25/125 | Loss: 0.2450 | Acc: 0.8800
+Batch   50/125 | Loss: 0.2017 | Acc: 0.9125
+Batch   75/125 | Loss: 0.1741 | Acc: 0.9283
+Batch  100/125 | Loss: 0.1913 | Acc: 0.9175
+Batch  125/125 | Loss: 0.1977 | Acc: 0.9140
+
+Epoch result:
+Train Loss : 0.1977
+Train Acc  : 0.9140
+Dev Loss   : 0.1697
+Dev Acc    : 0.9180
+
+Confusion Matrix - TRAIN:
+[[469  31]
+ [ 55 445]]
+
+Confusion Matrix - DEV:
+[[102   1]
+ [ 81 816]]
+
+Format:
+[[TN, FP],
+ [FN, TP]]
+
+*** BEST CHECKPOINT SAVED ***
+C:\TugasAkhir\checkpoints\best_last_24_balanced_no_rawboost.pt
+Best Dev Loss: 0.169707
+
+======================================================================
+TRAINING SELESAI
+======================================================================
+
+Best Epoch   : 5
+Best Dev Loss: 0.169707

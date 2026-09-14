@@ -1,0 +1,237 @@
+======================================================================
+TRAINING ASVSPOOF 2019 LA - E8 BALANCED NO RAWBOOST
+======================================================================
+
+Configuration:
+Train CSV    : C:\TugasAkhir\dataset\train_balanced.csv
+Dev CSV      : C:\TugasAkhir\dataset\dev.csv
+Aggregation  : weighted
+Num layers   : 18
+Epochs       : 5
+Batch size   : 8
+Learning rate: 0.0001
+Device       : cpu
+RawBoost     : OFF
+Class weight : OFF
+
+======================================================================
+LOADING TRAINING DATASET
+======================================================================
+Train samples: 1000
+
+Train class distribution:
+Bonafide : 500
+Spoof    : 500
+
+[OK] Train dataset balanced: 500 bonafide + 500 spoof
+
+======================================================================
+LOADING DEVELOPMENT DATASET
+======================================================================
+Dev samples: 1000
+
+Dev class distribution:
+Bonafide : 103
+Spoof    : 897
+
+[INFO] Dev distribution is intentionally NOT balanced.
+
+======================================================================
+CREATING DATA LOADERS
+======================================================================
+Train batches: 125
+Dev batches  : 125
+
+======================================================================
+CREATING MODEL
+======================================================================
+======================================================================
+LOADING XLS-R 300M
+======================================================================
+
+Model : facebook/wav2vec2-xls-r-300m
+Device: cpu
+
+XLS-R berhasil dimuat.
+Parameter frozen: YES
+
+Model configuration:
+Aggregation : weighted
+Num layers  : 18
+Device      : cpu
+
+======================================================================
+CHECKING XLS-R FREEZE
+======================================================================
+XLS-R total parameters     : 315,438,720
+XLS-R trainable parameters : 0
+LCNN trainable parameters  : 1,509,122
+
+[OK] XLS-R benar-benar frozen.
+[OK] LCNN memiliki parameter trainable.
+
+======================================================================
+LOSS FUNCTION
+======================================================================
+CrossEntropyLoss()
+Class weighting: DISABLED
+
+======================================================================
+OPTIMIZER
+======================================================================
+Optimizer     : Adam
+Learning rate : 0.0001
+Optimized part: LCNN only
+
+======================================================================
+START TRAINING
+======================================================================
+
+Epoch 1/5
+----------------------------------------------------------------------
+Batch   25/125 | Loss: 0.6812 | Acc: 0.6400
+Batch   50/125 | Loss: 0.6891 | Acc: 0.5975
+Batch   75/125 | Loss: 0.6592 | Acc: 0.6200
+Batch  100/125 | Loss: 0.5691 | Acc: 0.6900
+Batch  125/125 | Loss: 0.4898 | Acc: 0.7420
+
+Epoch result:
+Train Loss : 0.4898
+Train Acc  : 0.7420
+Dev Loss   : 0.1566
+Dev Acc    : 0.9290
+
+Confusion Matrix - TRAIN:
+[[384 116]
+ [142 358]]
+
+Confusion Matrix - DEV:
+[[ 95   8]
+ [ 63 834]]
+
+Format:
+[[TN, FP],
+ [FN, TP]]
+
+*** BEST CHECKPOINT SAVED ***
+C:\TugasAkhir\checkpoints\best_weighted_18_balanced_no_rawboost.pt
+Best Dev Loss: 0.156568
+
+Epoch 2/5
+----------------------------------------------------------------------
+Batch   25/125 | Loss: 0.0856 | Acc: 0.9750
+Batch   50/125 | Loss: 0.0960 | Acc: 0.9700
+Batch   75/125 | Loss: 0.0820 | Acc: 0.9733
+Batch  100/125 | Loss: 0.0654 | Acc: 0.9800
+Batch  125/125 | Loss: 0.0558 | Acc: 0.9820
+
+Epoch result:
+Train Loss : 0.0558
+Train Acc  : 0.9820
+Dev Loss   : 0.0182
+Dev Acc    : 0.9950
+
+Confusion Matrix - TRAIN:
+[[496   4]
+ [ 14 486]]
+
+Confusion Matrix - DEV:
+[[103   0]
+ [  5 892]]
+
+Format:
+[[TN, FP],
+ [FN, TP]]
+
+*** BEST CHECKPOINT SAVED ***
+C:\TugasAkhir\checkpoints\best_weighted_18_balanced_no_rawboost.pt
+Best Dev Loss: 0.018218
+
+Epoch 3/5
+----------------------------------------------------------------------
+Batch   25/125 | Loss: 0.0447 | Acc: 0.9800
+Batch   50/125 | Loss: 0.0401 | Acc: 0.9800
+Batch   75/125 | Loss: 0.0310 | Acc: 0.9850
+Batch  100/125 | Loss: 0.0239 | Acc: 0.9888
+Batch  125/125 | Loss: 0.0223 | Acc: 0.9900
+
+Epoch result:
+Train Loss : 0.0223
+Train Acc  : 0.9900
+Dev Loss   : 0.0663
+Dev Acc    : 0.9690
+
+Confusion Matrix - TRAIN:
+[[495   5]
+ [  5 495]]
+
+Confusion Matrix - DEV:
+[[103   0]
+ [ 31 866]]
+
+Format:
+[[TN, FP],
+ [FN, TP]]
+
+Epoch 4/5
+----------------------------------------------------------------------
+Batch   25/125 | Loss: 0.0360 | Acc: 0.9900
+Batch   50/125 | Loss: 0.0451 | Acc: 0.9850
+Batch   75/125 | Loss: 0.0374 | Acc: 0.9883
+Batch  100/125 | Loss: 0.0292 | Acc: 0.9912
+Batch  125/125 | Loss: 0.0242 | Acc: 0.9930
+
+Epoch result:
+Train Loss : 0.0242
+Train Acc  : 0.9930
+Dev Loss   : 0.0022
+Dev Acc    : 1.0000
+
+Confusion Matrix - TRAIN:
+[[498   2]
+ [  5 495]]
+
+Confusion Matrix - DEV:
+[[103   0]
+ [  0 897]]
+
+Format:
+[[TN, FP],
+ [FN, TP]]
+
+*** BEST CHECKPOINT SAVED ***
+C:\TugasAkhir\checkpoints\best_weighted_18_balanced_no_rawboost.pt
+Best Dev Loss: 0.002200
+
+Epoch 5/5
+----------------------------------------------------------------------
+Batch   25/125 | Loss: 0.0009 | Acc: 1.0000
+Batch   50/125 | Loss: 0.0007 | Acc: 1.0000
+Batch   75/125 | Loss: 0.0032 | Acc: 0.9983
+Batch  100/125 | Loss: 0.0513 | Acc: 0.9812
+Batch  125/125 | Loss: 0.0451 | Acc: 0.9840
+
+Epoch result:
+Train Loss : 0.0451
+Train Acc  : 0.9840
+Dev Loss   : 0.0056
+Dev Acc    : 0.9970
+
+Confusion Matrix - TRAIN:
+[[492   8]
+ [  8 492]]
+
+Confusion Matrix - DEV:
+[[102   1]
+ [  2 895]]
+
+Format:
+[[TN, FP],
+ [FN, TP]]
+
+======================================================================
+TRAINING SELESAI
+======================================================================
+
+Best Epoch   : 4
+Best Dev Loss: 0.002200

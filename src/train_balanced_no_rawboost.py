@@ -32,7 +32,7 @@ CHECKPOINT_DIR = os.path.join(
 
 CHECKPOINT_PATH = os.path.join(
     CHECKPOINT_DIR,
-    "best_weighted_12_balanced_no_rawboost.pt"
+    "best_weighted_18_balanced_no_rawboost.pt"
 )
 
 
@@ -49,11 +49,11 @@ from model import AntiSpoofingModel
 
 
 # ============================================================
-# EXPERIMENT E7-A
+# EXPERIMENT E8-A
 # ============================================================
 
 AGGREGATION = "weighted"
-NUM_LAYERS = 12
+NUM_LAYERS = 18
 
 
 # ============================================================
@@ -82,7 +82,7 @@ os.makedirs(
 # ============================================================
 
 print("=" * 70)
-print("TRAINING ASVSPOOF 2019 LA - E7-A BALANCED NO RAWBOOST")
+print("TRAINING ASVSPOOF 2019 LA - E8 BALANCED NO RAWBOOST")
 print("=" * 70)
 
 print("\nConfiguration:")

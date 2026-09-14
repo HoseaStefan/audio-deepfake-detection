@@ -1,0 +1,85 @@
+======================================================================
+HASIL EVALUASI DEV
+======================================================================
+Accuracy  : 0.998000
+Precision : 1.000000
+Recall    : 0.997770
+F1 Score  : 0.998884
+ROC-AUC   : 0.999978
+EER       : 0.001115
+EER (%)   : 0.11%
+
+Confusion Matrix:
+[[103   0]
+ [  2 895]]
+
+Label:
+0 = bonafide
+1 = spoof
+
+Class Distribution:
+Bonafide : 103
+Spoof    : 897
+
+Spoof Score Distribution:
+Bonafide min    : 0.000000
+Bonafide mean   : 0.006627
+Bonafide median : 0.000121
+Bonafide max    : 0.214583
+Spoof min       : 0.128464
+Spoof mean      : 0.995700
+Spoof median    : 0.999999
+Spoof max       : 1.000000
+
+======================================================================
+HASIL EVALUASI EVAL
+======================================================================
+Accuracy  : 0.982500
+Precision : 0.999432
+Recall    : 0.981048
+F1 Score  : 0.990155
+ROC-AUC   : 0.999491
+EER       : 0.009314
+EER (%)   : 0.93%
+
+Confusion Matrix:
+[[ 205    1]
+ [  34 1760]]
+
+Label:
+0 = bonafide
+1 = spoof
+
+Class Distribution:
+Bonafide : 206
+Spoof    : 1794
+
+Spoof Score Distribution:
+Bonafide min    : 0.000000
+Bonafide mean   : 0.008918
+Bonafide median : 0.000077
+Bonafide max    : 0.744820
+Spoof min       : 0.000810
+Spoof mean      : 0.973781
+Spoof median    : 0.999975
+Spoof max       : 1.000000
+
+======================================================================
+RINGKASAN E2 - MEAN 6 - TANPA RAWBOOST
+======================================================================
+
+DEV
+Accuracy : 99.80%
+F1       : 0.998884
+ROC-AUC  : 0.999978
+EER      : 0.11%
+
+EVAL
+Accuracy : 98.25%
+F1       : 0.990155
+ROC-AUC  : 0.999491
+EER      : 0.93%
+
+======================================================================
+EVALUASI E2 - MEAN 6 - SELESAI
+======================================================================
