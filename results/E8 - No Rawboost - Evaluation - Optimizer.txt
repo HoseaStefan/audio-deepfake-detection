@@ -1,0 +1,88 @@
+======================================================================
+HASIL EVALUASI DEV
+======================================================================
+Accuracy  : 0.999000
+Precision : 0.998886
+Recall    : 1.000000
+F1 Score  : 0.999443
+ROC-AUC   : 1.000000
+EER       : 0.000000
+EER (%)   : 0.00%
+
+Confusion Matrix:
+[[102   1]
+ [  0 897]]
+
+Label:
+0 = bonafide
+1 = spoof
+
+Class Distribution:
+Bonafide : 103
+Spoof    : 897
+
+Spoof Score Distribution:
+Bonafide min    : 0.000000
+Bonafide mean   : 0.019190
+Bonafide median : 0.000181
+Bonafide max    : 0.749063
+Spoof min       : 0.895239
+Spoof mean      : 0.999584
+Spoof median    : 1.000000
+Spoof max       : 1.000000
+
+======================================================================
+HASIL EVALUASI EVAL
+======================================================================
+Accuracy  : 0.989000
+Precision : 0.998313
+Recall    : 0.989409
+F1 Score  : 0.993841
+ROC-AUC   : 0.999424
+EER       : 0.013413
+EER (%)   : 1.34%
+
+Confusion Matrix:
+[[ 203    3]
+ [  19 1775]]
+
+Label:
+0 = bonafide
+1 = spoof
+
+Class Distribution:
+Bonafide : 206
+Spoof    : 1794
+
+Spoof Score Distribution:
+Bonafide min    : 0.000000
+Bonafide mean   : 0.016993
+Bonafide median : 0.000101
+Bonafide max    : 0.880661
+Spoof min       : 0.004162
+Spoof mean      : 0.984350
+Spoof median    : 0.999998
+Spoof max       : 1.000000
+
+Evaluasi selesai.
+
+
+======================================================================
+RINGKASAN E8 TANPA RAWBOOST
+======================================================================
+
+DEV
+Accuracy : 99.90%
+F1       : 0.999443
+ROC-AUC  : 1.000000
+EER      : 0.00%
+
+EVAL
+Accuracy : 98.90%
+F1       : 0.993841
+ROC-AUC  : 0.999424
+EER      : 1.34%
+
+======================================================================
+EVALUASI E8 - WEIGHTED 18 - SELESAI
+======================================================================

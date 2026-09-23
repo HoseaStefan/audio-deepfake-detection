@@ -1,0 +1,219 @@
+==============================================================================
+TAHAP 0 - SATU DATA YANG DIUJI
+==============================================================================
+  file_id      : LA_T_6919433
+  audio        : C:\TugasAkhir\ASVspoof2019\LA\LA\ASVspoof2019_LA_train\flac\LA_T_6919433.flac
+  label        : spoof  (target = 1; 0 = bonafide, 1 = spoof)
+  num_layers   : 18
+
+==============================================================================
+TAHAP 1 - PRAPEMROSESAN AUDIO
+==============================================================================
+  audio asli   : shape=(1, 40994), sample rate=16000 Hz, durasi=2.56 detik
+  > audio lebih pendek dari 96000 sampel -> di-PADDING nol di akhir (55006 sampel nol ditambahkan).
+  waveform (output preprocessing)    shape=(96000,)             min=-0.8051  max=+1.0000  mean=-0.0000  std=0.0926
+  > bentuk [96000] = 6 detik x 16.000 sampel/detik, kanal mono.
+  > ini adalah masukan XLS-R; belum ada dimensi batch (ditambahkan pada tahap 2).
+
+==============================================================================
+TAHAP 2 - EKSTRAKSI FITUR XLS-R 300M (FROZEN)
+==============================================================================
+======================================================================
+LOADING XLS-R 300M
+======================================================================
+
+Model : facebook/wav2vec2-xls-r-300m
+Device: cpu
+
+XLS-R berhasil dimuat.
+Parameter frozen: YES
+
+  jumlah hidden state : 25
+  bentuk tiap tensor  : (1, 299, 1024)  = [batch, waktu T, dimensi D]
+
+  Rincian (index = posisi di tuple hidden_states):
+    hidden_states[00] (1, 299, 1024)   mean=+0.5374 std=1.6955   <- representasi sebelum Transformer
+    hidden_states[01] (1, 299, 1024)   mean=+0.5265 std=1.7581   <- keluaran Transformer layer 1
+    hidden_states[02] (1, 299, 1024)   mean=+0.5202 std=1.6216   <- keluaran Transformer layer 2
+    hidden_states[06] (1, 299, 1024)   mean=+0.5172 std=2.1600   <- keluaran Transformer layer 6
+    hidden_states[12] (1, 299, 1024)   mean=+0.5044 std=2.7846   <- keluaran Transformer layer 12
+    hidden_states[18] (1, 299, 1024)   mean=+0.5023 std=3.3663   <- keluaran Transformer layer 18
+    hidden_states[24] (1, 299, 1024)   mean=-0.0010 std=0.1514   <- keluaran Transformer layer 24
+  > batch = 1 karena hanya 1 audio.
+  > T = 299 dari rumus floor((96000 - 400) / 320) + 1 (1 vektor tiap 20 ms).
+  > D = 1024 = dimensi tersembunyi XLS-R 300M.
+  > hidden_states[0] TIDAK dipakai agregasi; yang dipakai hanya index 1 sampai 24.
+
+==============================================================================
+TAHAP 3 - AGREGASI LAYER (n = 18)
+==============================================================================
+  > Agregasi menggabungkan n tensor [1, 299, 1024] menjadi SATU tensor [1, 299, 1024].
+  > Layer yang dilibatkan: hidden_states[1] sampai hidden_states[18] (n layer PERTAMA, bukan n layer terakhir).
+
+------------------------------------------------------------------------------
+3A. Last (E1, pembanding)
+------------------------------------------------------------------------------
+  Last: hidden_states[24]            shape=(1, 299, 1024)       min=-0.9708  max=+0.8737  mean=-0.0010  std=0.1514
+  > tidak ada penggabungan, langsung memakai layer 24.
+
+------------------------------------------------------------------------------
+3B. Mean
+------------------------------------------------------------------------------
+  langkah 1: torch.stack(18 tensor, dim=0)        -> (18, 1, 299, 1024)   [n, batch, T, D]
+  langkah 2: torch.mean(..., dim=0) (rata-rata antar layer) -> (1, 299, 1024)   [batch, T, D]
+  cocok dengan mean_pooling() milik aggregation.py : True
+
+  Contoh 1 angka (batch=0, waktu=0, dimensi=0):
+    nilai tiap layer  : -2.066, +0.164, -0.872, -0.186, +1.489, +0.850 ...
+    rata-rata manual  : -1.190939
+    hasil Mean        : -1.190938
+  > rata-rata dihitung antar layer pada posisi (waktu, dimensi) yang sama; sumbu waktu TIDAK dirata-ratakan, jadi T = 299 tetap.
+  Mean (output)                      shape=(1, 299, 1024)       min=-143.9512  max=+28.6541  mean=+0.5087  std=2.0969
+
+------------------------------------------------------------------------------
+3C. Weighted
+------------------------------------------------------------------------------
+  layer_weights (parameter, nilai awal nol) : shape=(18,)
+    nilai mentah : [0.0, 0.0, 0.0, 0.0, 0.0, 0.0] ...
+
+  langkah 1: softmax(layer_weights)          -> bobot alpha, jumlah = 1.0000
+    alpha : [0.0556, 0.0556, 0.0556, 0.0556, 0.0556, 0.0556] ...
+    (nilai awal nol -> semua alpha = 1/18 = 0.0556)
+  langkah 2: alpha di-reshape                -> (18, 1, 1, 1)   agar bisa dikali stacked
+  langkah 3: stacked * alpha                 -> (18, 1, 299, 1024)   [n, batch, T, D]
+  langkah 4: sum(dim=0)                      -> (1, 299, 1024)   [batch, T, D]
+  cocok dengan WeightedSum.forward()          : True
+
+  selisih maksimum Weighted vs Mean pada nilai awal : 1.53e-05
+  > saat bobot masih nol, Weighted SAMA dengan Mean. Perbedaan baru muncul jika layer_weights berubah dari nol.
+  Weighted (output)                  shape=(1, 299, 1024)       min=-143.9512  max=+28.6541  mean=+0.5087  std=2.0969
+
+------------------------------------------------------------------------------
+3D. Ilustrasi: apa yang terjadi bila bobot tidak seragam
+------------------------------------------------------------------------------
+  layer_weights contoh  : linspace(-1, 1, 18)
+  alpha layer 1 = 0.0171  |  alpha layer 18 = 0.1262  |  jumlah = 1.0000
+  selisih maksimum vs Mean : 33.8588
+  > layer dengan bobot besar berkontribusi lebih pada hasil akhir; bentuk output tetap [1, 299, 1024].
+
+==============================================================================
+TAHAP 4 - LCNN: MASUKAN, TIAP BLOK, DAN KELUARAN
+==============================================================================
+  LCNN berbobot ACAK (belum dilatih)
+  jumlah parameter LCNN : 1,509,122
+
+------------------------------------------------------------------------------
+4. Alur LCNN dengan masukan hasil agregasi Mean (n=18)
+------------------------------------------------------------------------------
+  masukan agregasi        : (1, 299, 1024)   [batch, T, D]
+  transpose(1, 2)         : (1, 1024, 299)   [batch, kanal=D, T]  (format Conv1d)
+
+  Blok 1:
+    Conv1d  1024 -> 256       : (1, 256, 299)
+    MFM      256 -> 128       : (1, 128, 299)
+    MaxPool1d (2, 2)        : (1, 128, 149)   (T dibagi 2, dibulatkan ke bawah)
+    contoh MFM (kanal 0 vs kanal 128, waktu 0): max(-0.7979, -1.2095) = -0.7979
+  > MFM membandingkan kanal j dengan kanal j + C lalu memilih yang terbesar, sehingga jumlah kanal menjadi setengah.
+
+  Blok 2:
+    Conv1d   128 -> 256       : (1, 256, 149)
+    MFM      256 -> 128       : (1, 128, 149)
+    MaxPool1d (2, 2)        : (1, 128, 74)   (T dibagi 2, dibulatkan ke bawah)
+
+  Blok 3:
+    Conv1d   128 -> 512       : (1, 512, 74)
+    MFM      512 -> 256       : (1, 256, 74)
+    MaxPool1d (2, 2)        : (1, 256, 37)   (T dibagi 2, dibulatkan ke bawah)
+
+  Blok 4:
+    Conv1d   256 -> 512       : (1, 512, 37)
+    MFM      512 -> 256       : (1, 256, 37)
+    MaxPool1d (2, 2)        : (1, 256, 18)   (T dibagi 2, dibulatkan ke bawah)
+
+  AdaptiveAvgPool1d(1)    : (1, 256, 1)   (rata-rata sepanjang waktu -> 1 nilai per kanal)
+  squeeze                 : (1, 256)   = vektor ringkasan 1 audio
+  Linear 256 -> 128       : (1, 128)
+  MFM 128 -> 64           : (1, 64)
+  Linear 64 -> 2 (logit)  : (1, 2)   -> [-0.0917, 0.0569]
+  cocok dengan lcnn(feat) langsung : True
+
+  softmax                 : P(bonafide)=0.4629   P(spoof)=0.5371   (jumlah = 1.0000)
+  prediksi (argmax)       : 1 = spoof
+  label sebenarnya        : 1 = spoof   -> BENAR
+  > skor untuk EER = P(spoof) = probs[:, 1]; EER memakai skor kontinu ini, bukan hasil argmax.
+
+------------------------------------------------------------------------------
+4. Alur LCNN dengan masukan hasil agregasi Weighted (n=18)
+------------------------------------------------------------------------------
+  masukan agregasi        : (1, 299, 1024)   [batch, T, D]
+  transpose(1, 2)         : (1, 1024, 299)   [batch, kanal=D, T]  (format Conv1d)
+
+  Blok 1:
+    Conv1d  1024 -> 256       : (1, 256, 299)
+    MFM      256 -> 128       : (1, 128, 299)
+    MaxPool1d (2, 2)        : (1, 128, 149)   (T dibagi 2, dibulatkan ke bawah)
+    contoh MFM (kanal 0 vs kanal 128, waktu 0): max(-0.7979, -1.2095) = -0.7979
+  > MFM membandingkan kanal j dengan kanal j + C lalu memilih yang terbesar, sehingga jumlah kanal menjadi setengah.
+
+  Blok 2:
+    Conv1d   128 -> 256       : (1, 256, 149)
+    MFM      256 -> 128       : (1, 128, 149)
+    MaxPool1d (2, 2)        : (1, 128, 74)   (T dibagi 2, dibulatkan ke bawah)
+
+  Blok 3:
+    Conv1d   128 -> 512       : (1, 512, 74)
+    MFM      512 -> 256       : (1, 256, 74)
+    MaxPool1d (2, 2)        : (1, 256, 37)   (T dibagi 2, dibulatkan ke bawah)
+
+  Blok 4:
+    Conv1d   256 -> 512       : (1, 512, 37)
+    MFM      512 -> 256       : (1, 256, 37)
+    MaxPool1d (2, 2)        : (1, 256, 18)   (T dibagi 2, dibulatkan ke bawah)
+
+  AdaptiveAvgPool1d(1)    : (1, 256, 1)   (rata-rata sepanjang waktu -> 1 nilai per kanal)
+  squeeze                 : (1, 256)   = vektor ringkasan 1 audio
+  Linear 256 -> 128       : (1, 128)
+  MFM 128 -> 64           : (1, 64)
+  Linear 64 -> 2 (logit)  : (1, 2)   -> [-0.0917, 0.0569]
+  cocok dengan lcnn(feat) langsung : True
+
+  softmax                 : P(bonafide)=0.4629   P(spoof)=0.5371   (jumlah = 1.0000)
+  prediksi (argmax)       : 1 = spoof
+  label sebenarnya        : 1 = spoof   -> BENAR
+  > skor untuk EER = P(spoof) = probs[:, 1]; EER memakai skor kontinu ini, bukan hasil argmax.
+
+------------------------------------------------------------------------------
+Perbandingan logit Mean vs Weighted
+------------------------------------------------------------------------------
+  Mean     : [-0.0917, 0.0569]
+  Weighted : [-0.0917, 0.0569]
+  > jika layer_weights masih nol (tanpa checkpoint), kedua logit identik karena fiturnya identik.
+
+==============================================================================
+TAHAP 5 - CEK: APAKAH layer_weights IKUT DILATIH?
+==============================================================================
+  loss (cross-entropy)               : 0.7653
+  layer_weights.requires_grad        : True
+  layer_weights.grad setelah backward: ada, norm = 4.607e-03
+  layer_weights ada di optimizer     : True
+  layer_weights berubah setelah step : True
+  > layer_weights sekarang IKUT diperbarui optimizer.step(). Pergeseran per langkah kecil (lr sama dengan LCNN), tetapi terakumulasi selama training sehingga Weighted berangsur berbedadari Mean -- lihat log 'max |delta|' pada train_balanced_no_rawboost.py.
+
+==============================================================================
+RINGKASAN ALUR BENTUK DATA
+==============================================================================
+  audio (.flac)
+    -> preprocessing        [96000]
+    -> XLS-R                25 tensor [1, 299, 1024]   (index 0..24)
+    -> agregasi layer 1..18   [1, 299, 1024]   (Mean atau Weighted)
+    -> transpose            [1, 1024, 299]
+    -> Blok 1 (conv+MFM+pool) [1, 128, 149]
+    -> Blok 2               [1, 128, 74]
+    -> Blok 3               [1, 256, 37]
+    -> Blok 4               [1, 256, 18]
+    -> global avg pool      [1, 256]
+    -> Linear+MFM           [1, 64]
+    -> Linear               [1, 2]  (logit)
+    -> softmax              [P(bonafide), P(spoof)]  -> klasifikasi biner
+
+SELESAI

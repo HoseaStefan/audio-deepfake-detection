@@ -1,0 +1,256 @@
+======================================================================
+TRAINING ASVSPOOF 2019 LA - E6 BALANCED NO RAWBOOST
+======================================================================
+
+Configuration:
+Train CSV    : C:\TugasAkhir\dataset\train_balanced.csv
+Dev CSV      : C:\TugasAkhir\dataset\dev.csv
+Aggregation  : weighted
+Num layers   : 6
+Epochs       : 5
+Batch size   : 8
+Learning rate: 0.0001
+Layer-w LR   : 0.0001
+Device       : cpu
+RawBoost     : OFF
+Class weight : OFF
+
+======================================================================
+LOADING TRAINING DATASET
+======================================================================
+Train samples: 1000
+
+Train class distribution:
+Bonafide : 500
+Spoof    : 500
+
+[OK] Train dataset balanced: 500 bonafide + 500 spoof
+
+======================================================================
+LOADING DEVELOPMENT DATASET
+======================================================================
+Dev samples: 1000
+
+Dev class distribution:
+Bonafide : 103
+Spoof    : 897
+
+[INFO] Dev distribution is intentionally NOT balanced.
+
+======================================================================
+CREATING DATA LOADERS
+======================================================================
+Train batches: 125
+Dev batches  : 125
+
+======================================================================
+CREATING MODEL
+======================================================================
+======================================================================
+LOADING XLS-R 300M
+======================================================================
+
+Model : facebook/wav2vec2-xls-r-300m
+Device: cpu
+
+XLS-R berhasil dimuat.
+Parameter frozen: YES
+
+Model configuration:
+Aggregation : weighted
+Num layers  : 6
+Device      : cpu
+
+======================================================================
+CHECKING XLS-R FREEZE
+======================================================================
+XLS-R total parameters     : 315,438,720
+XLS-R trainable parameters : 0
+LCNN trainable parameters  : 1,509,122
+
+[OK] XLS-R benar-benar frozen.
+[OK] LCNN memiliki parameter trainable.
+
+======================================================================
+LOSS FUNCTION
+======================================================================
+CrossEntropyLoss()
+Class weighting: DISABLED
+
+======================================================================
+OPTIMIZER
+======================================================================
+Optimizer      : Adam
+LCNN LR        : 0.0001
+Extra params   :
+  - weighted_sum.layer_weights (6,) (lr=0.0001)
+Optimized part: LCNN + layer_weights
+
+======================================================================
+START TRAINING
+======================================================================
+
+Epoch 1/5
+----------------------------------------------------------------------
+[OK] weighted_sum.layer_weights menerima gradien (norm = 1.939e-03)
+Batch   25/125 | Loss: 0.6765 | Acc: 0.5750
+Batch   50/125 | Loss: 0.5886 | Acc: 0.6750
+Batch   75/125 | Loss: 0.4779 | Acc: 0.7617
+Batch  100/125 | Loss: 0.4257 | Acc: 0.8000
+Batch  125/125 | Loss: 0.3793 | Acc: 0.8240
+
+Epoch result:
+Train Loss : 0.3793
+Train Acc  : 0.8240
+Dev Loss   : 0.0672
+Dev Acc    : 0.9800
+
+Confusion Matrix - TRAIN:
+[[423  77]
+ [ 99 401]]
+
+Confusion Matrix - DEV:
+[[103   0]
+ [ 20 877]]
+
+Format:
+[[TN, FP],
+ [FN, TP]]
+
+weighted_sum.layer_weights: max |delta| dari init = 0.012617
+  alpha (softmax): [0.1648, 0.1646, 0.1653, 0.1681, 0.1688, 0.1684]
+
+*** BEST CHECKPOINT SAVED ***
+C:\TugasAkhir\checkpoints\best_weighted_6_balanced_no_rawboost.pt
+Best Dev Loss: 0.067240
+
+Epoch 2/5
+----------------------------------------------------------------------
+Batch   25/125 | Loss: 0.1855 | Acc: 0.9200
+Batch   50/125 | Loss: 0.1624 | Acc: 0.9275
+Batch   75/125 | Loss: 0.1200 | Acc: 0.9500
+Batch  100/125 | Loss: 0.0957 | Acc: 0.9613
+Batch  125/125 | Loss: 0.0813 | Acc: 0.9680
+
+Epoch result:
+Train Loss : 0.0813
+Train Acc  : 0.9680
+Dev Loss   : 0.0865
+Dev Acc    : 0.9700
+
+Confusion Matrix - TRAIN:
+[[489  11]
+ [ 21 479]]
+
+Confusion Matrix - DEV:
+[[103   0]
+ [ 30 867]]
+
+Format:
+[[TN, FP],
+ [FN, TP]]
+
+weighted_sum.layer_weights: max |delta| dari init = 0.017865
+  alpha (softmax): [0.1639, 0.1638, 0.165, 0.1687, 0.1695, 0.1691]
+
+Epoch 3/5
+----------------------------------------------------------------------
+Batch   25/125 | Loss: 0.0091 | Acc: 0.9950
+Batch   50/125 | Loss: 0.0345 | Acc: 0.9850
+Batch   75/125 | Loss: 0.0488 | Acc: 0.9800
+Batch  100/125 | Loss: 0.0613 | Acc: 0.9738
+Batch  125/125 | Loss: 0.0565 | Acc: 0.9780
+
+Epoch result:
+Train Loss : 0.0565
+Train Acc  : 0.9780
+Dev Loss   : 0.0132
+Dev Acc    : 0.9960
+
+Confusion Matrix - TRAIN:
+[[490  10]
+ [ 12 488]]
+
+Confusion Matrix - DEV:
+[[ 99   4]
+ [  0 897]]
+
+Format:
+[[TN, FP],
+ [FN, TP]]
+
+weighted_sum.layer_weights: max |delta| dari init = 0.023223
+  alpha (softmax): [0.1631, 0.163, 0.1647, 0.169, 0.1702, 0.17]
+
+*** BEST CHECKPOINT SAVED ***
+C:\TugasAkhir\checkpoints\best_weighted_6_balanced_no_rawboost.pt
+Best Dev Loss: 0.013157
+
+Epoch 4/5
+----------------------------------------------------------------------
+Batch   25/125 | Loss: 0.0181 | Acc: 0.9950
+Batch   50/125 | Loss: 0.0121 | Acc: 0.9975
+Batch   75/125 | Loss: 0.0086 | Acc: 0.9983
+Batch  100/125 | Loss: 0.0069 | Acc: 0.9988
+Batch  125/125 | Loss: 0.0080 | Acc: 0.9990
+
+Epoch result:
+Train Loss : 0.0080
+Train Acc  : 0.9990
+Dev Loss   : 0.0124
+Dev Acc    : 0.9950
+
+Confusion Matrix - TRAIN:
+[[500   0]
+ [  1 499]]
+
+Confusion Matrix - DEV:
+[[ 98   5]
+ [  0 897]]
+
+Format:
+[[TN, FP],
+ [FN, TP]]
+
+weighted_sum.layer_weights: max |delta| dari init = 0.023867
+  alpha (softmax): [0.163, 0.1629, 0.1647, 0.1691, 0.1703, 0.17]
+
+*** BEST CHECKPOINT SAVED ***
+C:\TugasAkhir\checkpoints\best_weighted_6_balanced_no_rawboost.pt
+Best Dev Loss: 0.012395
+
+Epoch 5/5
+----------------------------------------------------------------------
+Batch   25/125 | Loss: 0.0106 | Acc: 1.0000
+Batch   50/125 | Loss: 0.0071 | Acc: 1.0000
+Batch   75/125 | Loss: 0.0055 | Acc: 1.0000
+Batch  100/125 | Loss: 0.0071 | Acc: 0.9988
+Batch  125/125 | Loss: 0.0285 | Acc: 0.9920
+
+Epoch result:
+Train Loss : 0.0285
+Train Acc  : 0.9920
+Dev Loss   : 0.0180
+Dev Acc    : 0.9920
+
+Confusion Matrix - TRAIN:
+[[496   4]
+ [  4 496]]
+
+Confusion Matrix - DEV:
+[[100   3]
+ [  5 892]]
+
+Format:
+[[TN, FP],
+ [FN, TP]]
+
+weighted_sum.layer_weights: max |delta| dari init = 0.027797
+  alpha (softmax): [0.1626, 0.1623, 0.1644, 0.1693, 0.1708, 0.1705]
+
+======================================================================
+TRAINING SELESAI
+======================================================================
+
+Best Epoch   : 4
+Best Dev Loss: 0.012395
